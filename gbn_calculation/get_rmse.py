@@ -4,12 +4,12 @@ import json
 import pprint
 
 
-from gbn_utilits import get_hours_ranges, get_work_week_days, calculate_average_gbn, tweak_values, \
+from gbn_utilits import get_work_week_days, calculate_average_gbn, tweak_values, \
     apply_gbns_with_tweaks, compute_rmse, calculate_overall_average, preprocess_data, data_preparation_for_gbn, \
-    initialize_result, update_result, find_date_with_max_deviation, get_last_45_dates
+    initialize_result, update_result, find_date_with_max_deviation, get_last_45_dates, get_hours_ranges
 
 
-def get_rmse_rrmse(weekdays, time_zone):
+def get_rmse_rrmse(weekdays, time_zone, len_days=20):
     hours_ranges = get_hours_ranges(time_zone)
     number_of_days_for_gbn = 10
     days = get_work_week_days()
@@ -21,12 +21,15 @@ def get_rmse_rrmse(weekdays, time_zone):
     # Calculations
     for i, date in enumerate(sorted_dates):
         if i + number_of_days_for_gbn < len(sorted_dates):
-            gbns.update(calculate_average_gbn(hours_ranges['hours_range'], weekdays, sorted_dates[i:i + 20],
+            gbns.update(calculate_average_gbn(hours_ranges['hours_range'], weekdays, sorted_dates[i:i + len_days],
                                               number_of_days_for_gbn))
 
     tweaks = {date: tweak_values(hours_ranges['hours_range_for_tweak'], date, weekdays, gbns, days['work_days']) for
               date in
               sorted_dates if sorted_dates.index(date) < len(sorted_dates) - 10}
+
+    # pprint.pp(tweaks)
+
     tweaks_yesterday = {date: 0 if date in days['mondays_or_first_day'] else tweak for date, tweak in tweaks.items()}
     # pprint.pp(tweaks_yesterday)
     # Results with and without tweak adjustments

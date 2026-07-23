@@ -1,3 +1,4 @@
+import pprint
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 import os
@@ -29,6 +30,7 @@ conversion_functions = {
 
 # Собираем список дней с полученными параметрами
 for row in root.findall('row')[1:]:
+
     row_data = {}
     for i, cell in enumerate(row):
         header = headers[i]
@@ -53,6 +55,7 @@ data_workday.append({
 
 # Вычисляем крайнюю дату для начала расчетов
 first_date = data[-1]['Дата'] - timedelta(days=29)
+
 index_of_first_date = next((i for i, row in enumerate(data_workday) if row.get("Дата") >= first_date), None)
 
 if index_of_first_date is not None:
@@ -85,6 +88,7 @@ for N in range(3, 11):
             max_effect = total_effect
             best_N = N
             best_K = K
+            # print(max_effect, best_N, best_K)
 
 previous_values = [work_data[j]["Эффект от ЦЗСП, руб"] for j in range(len(work_data)-best_N-1, len(work_data)-1)]
 average_for_N = round(sum(previous_values) / best_N, 2)

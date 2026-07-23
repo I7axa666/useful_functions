@@ -4,3 +4,7 @@ venv
 !venv
 venv/*
 !venv/*
+xml_creators/xml_output
+xml_creators/xml_output/
+__pycache__/
+*.pyc

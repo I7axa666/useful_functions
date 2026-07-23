@@ -109,11 +109,11 @@ def financial_result_matrices(price, contractual_volume, availability_days, tota
 
 # Пример вызова функции
 data = financial_result_matrices(
-    price=514000,
-    contractual_volume=13,
+    price=562111,
+    contractual_volume=3.8,
     availability_days=0, # дни готовности
     unavailability_days=0, # дни неготовности
-    total_days=21,
+    total_days=20,
     reduction_hours=4,
     successful_discharge=0, # успешные разгрузки
     unavailability_in_command=0, # неготовности в день события
