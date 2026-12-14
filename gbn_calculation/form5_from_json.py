@@ -98,9 +98,9 @@ def form5_create(xlsx_file_name, time_zone):
     # print(json.dumps(days_for_gbn))
     data_dict = get_best_rmse(days_for_gbn, time_zone)
     # data_dict = get_best_rmse_with_max_deviation(days_for_gbn, time_zone)  #это не нужно
-    pprint.pp(data_dict)
-    # forma5_from_json(data_dict)
+    # pprint.pp(data_dict)
+    forma5_from_json(data_dict)
 
 
 if __name__ == "__main__":
-    form5_create("51070 (1).xlsx", 2)
+    form5_create("51070_ССГ.xlsx", 2)

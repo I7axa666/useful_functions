@@ -44,20 +44,6 @@ def calculate_total_cost(price, contractual_volume, availability_days, total_day
     return total_cost
 
 
-# Пример вызова функции
-# total_cost = calculate_total_cost(
-#     price=437402,
-#     contractual_volume=6,
-#     availability_days=10,
-#     total_days=21,
-#     reduction_hours=4,
-#     successful_discharge=2,
-#     total_discharge=2,
-#     total_events=5
-# )
-#
-# print(total_cost)
-
 def financial_result_matrices(price, contractual_volume, availability_days, total_days, reduction_hours, total_events,
                               successful_discharge, total_sent_discharge, unavailability_days, unavailability_in_command=0):
     results = []
@@ -109,8 +95,8 @@ def financial_result_matrices(price, contractual_volume, availability_days, tota
 
 # Пример вызова функции
 data = financial_result_matrices(
-    price=562111,
-    contractual_volume=3.8,
+    price=770185.75,
+    contractual_volume=1,
     availability_days=0, # дни готовности
     unavailability_days=0, # дни неготовности
     total_days=20,

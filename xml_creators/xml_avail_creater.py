@@ -12,6 +12,7 @@ from xml.dom import minidom
 
 def generate_availability_xmls(
         month: int,
+        numb: int,
         aggregator_id: str,
         aggregator_name: str,
         object_id: str,
@@ -26,6 +27,7 @@ def generate_availability_xmls(
 
     Args:
         month: Номер месяца (1-12)
+        numb: Порядковый номер макета
         aggregator_id: ID агрегатора
         aggregator_name: Имя агрегатора
         object_id: ID объекта
@@ -106,7 +108,7 @@ def generate_availability_xmls(
         equipment_value.text = str(flag)
 
         # Формируем имя файла
-        filename = f"availability_{aggregator_id}_{availability_date}_2.xml"
+        filename = f"availability_{aggregator_id}_{availability_date}_{numb}.xml"
         filepath = os.path.join(output_dir, filename)
 
         # Преобразуем дерево в строку с отступами для читаемости
@@ -139,11 +141,12 @@ def generate_availability_xmls(
 if __name__ == "__main__":
     try:
         files = generate_availability_xmls(
-            month=7,
+            month=12,
+            numb=1,
             aggregator_id="7730258012",
             aggregator_name="СберЭнерго",
-            object_id="AR77302580120001",
-            object_name="СберЭнерго №1",
+            object_id="AR77302580120001", #AR77302580120001   AROR000225
+            object_name="СберЭнерго №1", #СберЭнерго №1   Аттестационный объект для OR000225
             equipment_id="OR000225",
             equipment_name="ДЦ Арктика2",
             flag=1,

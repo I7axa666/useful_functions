@@ -4,6 +4,7 @@ import os
 import statistics
 import pprint
 
+
 def get_hourly_consumption(file_name):
     # file_path = os.path.join('C:', os.sep, "Users", "pvsol", "Downloads", file_name)
     file_path = f"templates/{file_name}"
@@ -11,14 +12,21 @@ def get_hourly_consumption(file_name):
         days_for_gbn = json.load(f)
     return days_for_gbn
 
+
 def get_work_week_days():
-    # file_path = os.path.join('C:', os.sep, "Users", "pvsol", "Downloads", 'weekdays.json')
+    file_path = os.path.join('C:', os.sep, "Users", "psolovey.GSN07", "Desktop", "auto", 'weekdays.json')
     # file_path = '../templates/weekdays.json'
-    file_path = os.path.join(os.getcwd(), 'weekdays.json')
+    # file_path = os.path.join(os.getcwd(), 'weekdays.json') C:\Users\psolovey.GSN07\Desktop\auto
+
+    # cwd = os.getcwd()
+    # p_dir = os.path.dirname(cwd)
+    # p_p_dir = os.path.dirname(p_dir)
+    # file_path = os.path.join(p_p_dir, 'weekdays.json')
 
     with open(file_path) as f:
         days = json.load(f)
     return days
+
 
 def find_nearest_date(dates_list, target_date, direction='next'):
     sorted_dates = sorted(dates_list, reverse=(direction == 'previous'))
@@ -26,6 +34,7 @@ def find_nearest_date(dates_list, target_date, direction='next'):
         if (direction == 'next' and date > target_date) or (direction == 'previous' and date < target_date):
             return date
     return target_date if target_date in dates_list else None
+
 
 def get_value_by_date_and_hour(data, date, hour):
     # result = next((entry.get(hour, 0) for entry in data.get(date, []) if isinstance(entry, dict) and hour in entry), 0)
@@ -78,6 +87,7 @@ def calculate_average_gbn(hours_range, weekdays, sorted_dates, num_days=10):
     result = {latest_date: [{hour: avg} for hour, avg in averages.items()]}
     return result
 
+
 def calculate_overall_average(hours_range, weekdays, sorted_dates):
     dates_range = sorted_dates[:len(sorted_dates) - 10]
     total, count = 0, 0
@@ -88,18 +98,19 @@ def calculate_overall_average(hours_range, weekdays, sorted_dates):
             count += sum(1 for entry in weekdays[date] if isinstance(entry, dict) and hour_str in entry)
     return round(total / count, 4) if count else 0
 
-def tweak_values(hours_range, date, weekdays, gbns, days):
 
+def tweak_values(hours_range, date, weekdays, gbns, days):
     previous_date = find_nearest_date(days, date, 'previous')
     adjustment = 0
     if previous_date in list(gbns.keys()):
-
         adjustment = sum(
-            get_value_by_date_and_hour(weekdays, previous_date, hour) - get_value_by_date_and_hour(gbns, previous_date, hour)
+            get_value_by_date_and_hour(weekdays, previous_date, hour) - get_value_by_date_and_hour(gbns, previous_date,
+                                                                                                   hour)
             for hour in hours_range
         )
     # print(adjustment)
     return round(adjustment / 2, 4)
+
 
 def apply_gbns_with_tweaks(gbns, tweaks):
     gbns_with_tweak = {}
@@ -121,6 +132,7 @@ def apply_gbns_with_tweaks(gbns, tweaks):
         gbns_with_tweak[day] = adjusted_day
     return gbns_with_tweak
 
+
 def compute_rmse(weekdays, gbns):
     range_days = sorted(list(gbns.keys()), reverse=True)
     total_difference, count = 0, 0
@@ -137,11 +149,14 @@ def compute_rmse(weekdays, gbns):
                         count += 1
     return round((total_difference / count) ** 0.5, 4) if count > 0 else None
 
+
 def extract_date_slice(data, start_date_str, num_days):
     num_days += 10
     start_date = datetime.strptime(start_date_str, "%Y-%m-%d")
-    sliced_data = {date: data[date] for date in sorted(data.keys(), reverse=True) if datetime.strptime(date, "%Y-%m-%d") <= start_date}
+    sliced_data = {date: data[date] for date in sorted(data.keys(), reverse=True) if
+                   datetime.strptime(date, "%Y-%m-%d") <= start_date}
     return dict(list(sliced_data.items())[:num_days][::-1])
+
 
 def date_verification(date):
     sorted_dates = sorted(get_work_week_days()['work_days'])
@@ -163,10 +178,12 @@ def date_verification(date):
         # Возвращаем предыдущую дату в формате "гггг-мм-дд" или None
     return previous_date.strftime("%Y-%m-%d") if previous_date else None
 
+
 def data_preparation_for_gbn(data):
     workdays = get_work_week_days()['work_days']
     workdays_for_gbns = {date: data for date, data in data.items() if date in workdays}
     return workdays_for_gbns
+
 
 def get_last_45_dates(data):
     # Получаем список всех ключей (дат) в словаре
@@ -185,6 +202,7 @@ def get_last_45_dates(data):
 
     return last_ten_data
 
+
 def get_hours_ranges(time_zone):
     hours_range = range(8, 22) if time_zone == 1 else range(5, 18)
     hours_range_for_tweak = range(16, 18) if time_zone == 1 else range(12, 14)
@@ -193,6 +211,7 @@ def get_hours_ranges(time_zone):
         'hours_range_for_tweak': hours_range_for_tweak,
     }
     return result
+
 
 # Функции для подготовки данных и подбор 20 максимально похожих по потреблению дней
 def preprocess_data(consumption_data, time_zone):
@@ -206,6 +225,7 @@ def preprocess_data(consumption_data, time_zone):
         complete_day_data = [hourly_data.get(hour, 0) for hour in hours_ranges]
         processed_data[day] = complete_day_data
     return processed_data
+
 
 def initialize_result(days_for_gbn):
     """Initialize the result dictionary with large/small values for indicators."""
@@ -245,7 +265,6 @@ def update_result(result, rmse_data, weekdays):
 
 
 def find_date_with_max_deviation(data, hours_range):
-
     # Вычисляем медианные суммы значений элементов с 8 по 20 для всех дат
     sums = []
     for date, values in data.items():
@@ -275,3 +294,7 @@ def find_date_with_max_deviation(data, hours_range):
             date_with_max_deviation = date
 
     return date_with_max_deviation
+
+
+if __name__ == "__main__":
+    get_work_week_days()
